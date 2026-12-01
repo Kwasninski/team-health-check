@@ -212,7 +212,7 @@
     resize:vertical;
   }
   .card.is-na{border-top:1px dashed var(--ink-soft);border-right:1px dashed var(--ink-soft);border-bottom:1px dashed var(--ink-soft);padding:17px 19px 17px 20px;}
-  .card.is-na .title, .card.is-na .scale-radio-list, .card.is-na .real-data-input{opacity:0.5;}
+  .card.is-na .title, .card.is-na .card-help, .card.is-na .scale-radio-list, .card.is-na .real-data-input{opacity:0.5;}
   .card.is-na .na-toggle{color:var(--ink);font-weight:600;}
   .card.is-na .radio-option{cursor:not-allowed;}
   .radar-empty{font-size:13px;color:var(--ink-soft);text-align:center;padding:40px 16px;margin:0;}
@@ -379,54 +379,15 @@
     margin-bottom:10px;
   }
   .title-row .title{margin-bottom:0;}
-  .info-icon{
-    position:relative;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:16px;height:16px;
-    border-radius:50%;
-    background:var(--ink-soft);
-    color:var(--paper-card);
-    font-size:11px;
-    font-style:italic;
-    font-family:Georgia,"Iowan Old Style",serif;
-    flex:none;
-    cursor:default;
-  }
-  .info-icon:hover .tooltip,
-  .info-icon:focus .tooltip,
-  .info-icon:focus-within .tooltip{
-    opacity:1;
-    visibility:visible;
-  }
-  .info-icon .tooltip{
-    position:absolute;
-    bottom:135%;
-    left:0;
-    width:230px;
-    background:var(--ink);
-    color:var(--paper);
-    padding:9px 11px;
-    border-radius:6px;
-    font-size:12.5px;
-    font-weight:400;
-    font-style:normal;
-    line-height:1.45;
-    opacity:0;
-    visibility:hidden;
-    transition:opacity .12s ease;
-    z-index:6;
-    box-shadow:0 6px 14px rgba(0,0,0,0.18);
-    pointer-events:none;
-  }
-  .info-icon .tooltip::after{
-    content:'';
-    position:absolute;
-    top:100%;
-    left:6px;
-    border:5px solid transparent;
-    border-top-color:var(--ink);
+  .card-help{
+    margin:0 0 12px;
+    padding:8px 12px;
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--ink-soft);
+    background:color-mix(in srgb,var(--cc) 7%,transparent);
+    border-left:2px solid color-mix(in srgb,var(--cc) 55%,transparent);
+    border-radius:0 4px 4px 0;
   }
   .scale-radio-list{
     display:flex;
@@ -636,13 +597,11 @@
     details.howto[open]{padding-bottom:12px;}
     details.howto summary{font-size:12.5px;}
     .card{padding-left:14px;padding-right:14px;}
-    .info-icon{width:22px;height:22px;font-size:13px;}
-    .info-icon .tooltip, .radar-dot .tooltip{
+    .radar-dot .tooltip{
       position:fixed;left:12px;right:12px;bottom:12px;top:auto;
       width:auto;transform:none;font-size:14px;line-height:1.5;
       padding:12px 14px;z-index:200;
     }
-    .info-icon .tooltip::after{display:none;}
     .radar-dot{transform:none;margin-left:-7px;margin-top:-7px;}
     .radar-dot::before{content:'';position:absolute;inset:-10px;}
     .summary{padding-left:16px;padding-right:16px;}
@@ -655,8 +614,6 @@
   @media (hover:none){
     .radar-dot:hover .tooltip, .radar-dot:focus .tooltip{display:none;}
     .radar-dot.open .tooltip{display:block;}
-    .info-icon:hover .tooltip, .info-icon:focus .tooltip, .info-icon:focus-within .tooltip{opacity:0;visibility:hidden;}
-    .info-icon.open .tooltip{opacity:1;visibility:visible;pointer-events:auto;}
   }
 
   /* Pasek postępu */
@@ -1106,7 +1063,7 @@ const CATS = [
       {
         "id": "pipeline_ci",
         "title": "Pipeline CI",
-        "help": "CI (Continuous Integration) to automatyczne budowanie i testowanie każdej zmiany. To pytanie dotyczy samego pipeline’u: czy działa, czy jest szybki i czy mu ufacie.",
+        "help": "Pipeline CI to automatyczny proces, który po każdej zmianie buduje kod i uruchamia testy. To narzędzie ciągłej integracji (Continuous Integration). Pytanie dotyczy samego pipeline’u: czy działa, czy jest szybki i czy mu ufacie. Samą praktykę częstego scalania zmian opisuje pytanie o krótkie gałęzie.",
         "levels": [
           "Nie mamy CI albo nasz pipeline praktycznie nie działa.",
           "Pipeline działa, ale bywa zawodny i zdarza nam się go omijać.",
@@ -1152,7 +1109,7 @@ const CATS = [
       {
         "id": "cd",
         "title": "Automatyczne wdrażanie (CD)",
-        "help": "CD (Continuous Delivery) to automatyzacja drogi od zatwierdzonej zmiany do produkcji. To pytanie dotyczy tego, ile z tej drogi odbywa się bez ręcznej pracy.",
+        "help": "CD (Continuous Delivery) to praktyka stałego dostarczania zmian w małych krokach: zatwierdzona zmiana jest zawsze gotowa do wdrożenia na produkcję. Automatyzacja tej drogi to to, co ją umożliwia. To pytanie dotyczy tego, ile z drogi od zatwierdzonej zmiany do produkcji odbywa się bez ręcznej pracy i czy moglibyście wdrożyć w każdej chwili. Jak często faktycznie wdrażacie, opisuje osobne pytanie.",
         "levels": [
           "Wdrażamy ręcznie, a każde wdrożenie wymaga wielu kroków i uwagi kilku osób.",
           "Część wdrożenia mamy zautomatyzowaną, ale zostają ręczne kroki i zwykle ktoś musi je pilnować.",
@@ -1985,10 +1942,10 @@ function renderCards(dims, containerId, colorClass){
     <div class="card unanswered ${cat}" id="card-${d.id}">
       <div class="title-row">
         <div class="title">${d.title}</div>
-        ${d.help ? `<span class="info-icon" tabindex="0">i<span class="tooltip">${d.help}</span></span>` : ''}
         <span class="na-badge" id="na-badge-${d.id}" style="display:none;">Pominięty: nie dotyczy</span>
       </div>
-      <div class="scale-radio-list" id="scalelist-${d.id}" role="radiogroup" aria-label="Wybierzcie opis, który najlepiej pasuje">
+      ${d.help ? `<p class="card-help" id="help-${d.id}">${d.help}</p>` : ''}
+      <div class="scale-radio-list" id="scalelist-${d.id}" role="radiogroup" aria-label="Wybierzcie opis, który najlepiej pasuje"${d.help ? ` aria-describedby="help-${d.id}"` : ''}>
         ${[1,2,3,4,5].map(n => `<label class="radio-option" for="score-${d.id}-${n}"><input type="radio" name="score-${d.id}" id="score-${d.id}-${n}" value="${n}" data-id="${d.id}"><span class="opt-num"></span><span class="opt-text">${d.levels[n-1]}</span></label>`).join('')}
       </div>
       ${REAL_DATA_DIMS.has(d.id) ? `<input type="text" class="real-data-input" id="realdata-${d.id}" placeholder="${REAL_DATA_PLACEHOLDERS[d.id]}">` : ''}
@@ -2676,9 +2633,9 @@ function clearExportWarning(){
 (function(){
   if(!window.matchMedia || !window.matchMedia('(hover:none)').matches) return;
   document.addEventListener('click', function(e){
-    const t = e.target.closest ? e.target.closest('.radar-dot, .info-icon') : null;
+    const t = e.target.closest ? e.target.closest('.radar-dot') : null;
     const wasOpen = t && t.classList.contains('open');
-    document.querySelectorAll('.radar-dot.open, .info-icon.open').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('.radar-dot.open').forEach(el => el.classList.remove('open'));
     if(t && !wasOpen) t.classList.add('open');
   }, true);
 })();
